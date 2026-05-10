@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تحدي البرمجة - كودو لاب</title>
+    <style>
+        :root { --accent: #48cae4; --purp: #9370db; --dark: #1a1a2e; }
+        body {
+            font-family: 'Tajawal', sans-serif; background: linear-gradient(135deg, #0f172a, #334155);
+            color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0;
+        }
+        .game-card {
+            width: 90%; max-width: 600px; background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px); border-radius: 40px; padding: 40px;
+            border: 2px solid rgba(255,255,255,0.2); text-align: center;
+        }
+        .progress-bar { width: 100%; height: 12px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 20px 0; overflow: hidden; }
+        #fill { width: 0%; height: 100%; background: var(--accent); transition: 0.5s; box-shadow: 0 0 15px var(--accent); }
+        .option {
+            background: rgba(255,255,255,0.05); border: 2px solid var(--purp);
+            padding: 15px; border-radius: 15px; margin: 10px 0; cursor: pointer;
+            transition: 0.3s; font-size: 1.1rem;
+        }
+        .option:hover { background: var(--purp); transform: scale(1.02); }
+        .stats { display: flex; justify-content: space-around; margin-bottom: 20px; font-weight: bold; color: var(--accent); }
+    </style>
+</head>
+<body>
+
+<div class="game-card">
+    <div class="stats">
+        <span>النقاط: <span id="pts">0</span></span>
+        <span id="rank">الرتبة: مبرمج مستجد</span>
+    </div>
+    <div class="progress-bar"><div id="fill"></div></div>
+    
+    <h2 id="question" style="min-height: 80px;">جاري تجهيز السؤال البرمجي...</h2>
+    <div id="options-container"></div>
+</div>
+
+<script>
+    const data = [
+        { q: "لبدء برمجة أي كائن (مثل كودو) نضغط عليه بالزر الأيمن ونختار:", ops: ["Program", "Delete", "Change Size", "Cut"], a: 0 },
+        { q: "في سطر البرمجة، (WHEN) تعبر عن:", ops: ["ماذا سيفعل الكائن", "متى يحدث الفعل (الشرط)", "سرعة الكائن", "لون الكائن"], a: 1 },
+        { q: "إذا أردت جعل كودو يتحرك عند الضغط على الأسهم، نضع في سطر (DO):", ops: ["Eat", "Jump", "Move", "See"], a: 2 },
+        { q: "لإضافة أمر 'بسرعة' (Quickly) للفعل، نضغط على علامة (+) بجانب:", ops: ["WHEN", "المفاتيح", "اللون", "Move"], a: 3 }
+    ];
+
+    let current = 0; let score = 0;
+
+    function playNote(f) {
+        const c = new AudioContext(); const o = c.createOscillator(); const g = c.createGain();
+        o.connect(g); g.connect(c.destination); o.frequency.value = f;
+        o.start(); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.3); o.stop(c.currentTime + 0.3);
+    }
+
+    function loadQuestion() {
+        if(current >= data.length) {
+            document.querySelector('.game-card').innerHTML = `<h1 style="color:#fbbf24">🏆 بطل البرمجة!</h1><h3>لقد حصلت على ${score} نقطة</h3><button onclick="location.reload()" style="padding:15px 30px; border-radius:10px; border:none; cursor:pointer">إعادة التحدي</button>`;
+            return;
+        }
+        const item = data[current];
+        document.getElementById('question').innerText = item.q;
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        
+        item.ops.forEach((opt, i) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.innerText = opt;
+            div.onclick = () => {
+                if(i === item.a) {
+                    playNote(600); score += 250; current++;
+                    document.getElementById('fill').style.width = (current/data.length)*100 + "%";
+                    document.getElementById('pts').innerText = score;
+                    if(score >= 750) document.getElementById('rank').innerText = "الرتبة: خبير برمجة";
+                    loadQuestion();
+                } else {
+                    playNote(150);
+                    div.style.borderColor = "red";
+                    setTimeout(() => div.style.borderColor = "var(--purp)", 500);
+                }
+            };
+            container.appendChild(div);
+        });
+    }
+
+    loadQuestion();
+</script>
+</body>
+</html>
